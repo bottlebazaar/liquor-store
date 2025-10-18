@@ -1,0 +1,44 @@
+# Node & package managers
+node_modules/
+.pnpm-store/
+.pnp.cjs
+.pnp.loader.mjs
+
+# Next.js build outputs
+.next/
+out/
+dist/
+
+# Coverage & caches
+coverage/
+*.cache
+.turbo/
+
+# Environment & secrets (never commit)
+.env
+.env.*
+*.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Editors & OS files
+.DS_Store
+*.swp
+.idea/
+# Optional: keep VS Code workspace but ignore local settings
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.sample.json
+
+# Docker (ignore accidental local volumes in repo)
+pgdata/
+
+# Upload/CDN/hosting artifacts
+.vercel/
+
+# Prisma (in case a local SQLite db is created by accident)
+*.db
+*.db-journal

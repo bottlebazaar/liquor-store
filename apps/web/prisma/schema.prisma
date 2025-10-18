@@ -1,0 +1,131 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  STAFF
+  CUSTOMER
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FULFILLED
+  CANCELED
+}
+
+enum ShippingMethod {
+  SHIP
+  PICKUP
+}
+
+enum PromotionType {
+  PERCENT
+  FIXED
+}
+
+model User {
+  id        String    @id @default(uuid())
+  email     String    @unique
+  password  String
+  name      String?
+  role      Role      @default(CUSTOMER)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  orders    Order[]
+  addresses Address[]
+}
+
+model Product {
+  id             String      @id @default(uuid())
+  title          String
+  slug           String      @unique
+  brand          String?
+  description    String?
+  abv            Float?
+  volumeMl       Int?
+  priceCents     Int
+  compareAtCents Int?
+  sku            String?
+  upc            String?
+  tags           String[]
+  images         String[]
+  published      Boolean     @default(true)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  cartItems      CartItem[]
+  orderItems     OrderItem[]
+}
+
+model Cart {
+  id        String     @id @default(uuid())
+  sessionId String     @unique
+  items     CartItem[]
+  createdAt DateTime   @default(now())
+}
+
+model CartItem {
+  id         String  @id @default(uuid())
+  cart       Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  cartId     String
+  product    Product @relation(fields: [productId], references: [id])
+  productId  String
+  qty        Int     @default(1)
+  priceCents Int
+}
+
+model Order {
+  id             String         @id @default(uuid())
+  user           User           @relation(fields: [userId], references: [id])
+  userId         String
+  status         OrderStatus    @default(PENDING)
+  shippingMethod ShippingMethod @default(SHIP)
+  items          OrderItem[]
+  subtotalCents  Int
+  totalCents     Int
+  promotionCode  String?
+  createdAt      DateTime       @default(now())
+}
+
+model OrderItem {
+  id         String  @id @default(uuid())
+  order      Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId    String
+  product    Product @relation(fields: [productId], references: [id])
+  productId  String
+  qty        Int     @default(1)
+  priceCents Int
+}
+
+model Promotion {
+  id               String        @id @default(uuid())
+  code             String        @unique
+  type             PromotionType @default(PERCENT)
+  amountCents      Int
+  activeFrom       DateTime?
+  activeTo         DateTime?
+  minSubtotalCents Int?
+  usageLimit       Int?
+  usedCount        Int           @default(0)
+  createdAt        DateTime      @default(now())
+}
+
+model Address {
+  id      String  @id @default(uuid())
+  name    String
+  phone   String
+  line1   String
+  line2   String?
+  city    String
+  state   String
+  postal  String
+  country String  @default("US")
+  user    User?   @relation(fields: [userId], references: [id])
+  userId  String?
+}

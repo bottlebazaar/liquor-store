@@ -1,0 +1,17 @@
+{
+  "name": "liquor-store",
+  "private": true,
+  "packageManager": "pnpm@9.6.0",
+  "scripts": {
+    "postinstall": "pnpm -C apps/web prisma generate",
+    "dev": "pnpm -C apps/web dev",
+    "build": "pnpm -C apps/web build",
+    "start": "pnpm -C apps/web start",
+    "lint": "pnpm -C apps/web lint",
+    "test": "pnpm -C apps/web test",
+    "migrate:dev": "pnpm -C apps/web prisma migrate dev",
+    "migrate:deploy": "pnpm -C apps/web prisma migrate deploy",
+    "seed": "pnpm -C apps/web prisma db seed"
+  },
+  "workspaces": ["apps/web"]
+}
